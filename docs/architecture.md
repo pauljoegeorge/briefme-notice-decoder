@@ -4,16 +4,18 @@ The app is a local-first modular monolith. `api/app/` is the FastAPI package; th
 
 ```text
 main.py creates NoticeAnalyzer(RapidOcrReader) and registers the router
-web → notices/router.py → notices/service/analysis.py → ocr/client.py
-                              ↓
-                 service/{triage,extract,compose}.py
+web → notices/router.py → notices/service/analysis.py → service/graph.py
+                                                         ↓
+                   check_image → OCR → triage → extract → validate → respond
+                                  ↘ unreadable → respond
+                                           triage ↘ high risk → respond
 ```
 
 `ocr/client.py` defines the OCR contract and RapidOCR implementation. The contract is a type; it is not called as a separate step.
 
 ## Reading the folders
 
-Start at `main.py` to see how the API is assembled. In a feature package, open `router.py` for endpoints, then `service/` for the use case. Its `__init__.py` exposes the public service; `analysis.py` shows the current notice flow. `schemas.py` holds Pydantic shapes, `dependencies.py` supplies route dependencies, and `constants.py` holds named patterns. In `ocr/`, open `client.py` for the reader contract and implementation.
+Start at `main.py` to see how the API is assembled. In a feature package, open `router.py` for endpoints, then `service/` for the use case. Its `__init__.py` exposes the public service; `analysis.py` invokes the compiled workflow, and `graph.py` shows its nodes and branches. `schemas.py` holds Pydantic shapes, `dependencies.py` supplies route dependencies, and `constants.py` holds named patterns. In `ocr/`, open `client.py` for the reader contract and implementation.
 
 ## Stable package layout
 
@@ -32,9 +34,11 @@ api/
       dependencies.py      analyzer injection
       constants.py         notice patterns and risk categories
       service/
-        analysis.py        coordinates notice analysis
+        analysis.py        invokes the compiled analysis graph
+        graph.py           LangGraph state, nodes, and branches
         triage.py          classifies notice type and risk
         extract.py         extracts linked facts
+        validate.py        checks extracted fields against OCR evidence
         compose.py         builds the result
     auth/                  later: identity and sessions
     guides/                later: curated guidance and retrieval
@@ -51,7 +55,7 @@ The future entries show ownership, not folders to create now. Add another top-le
 
 ## Planned flows
 
-- LangGraph belongs to notice analysis and will orchestrate OCR → risk → extraction → validation → response inside `app/notices/`.
+- LangGraph orchestrates the current notice analysis inside `app/notices/service/`. Unreadable and high-risk paths skip ordinary extraction; no checkpointer or remote tracing is used.
 - Jev and LLM clients are reusable provider packages when introduced; notice-specific decisions remain in `app/notices/`.
 - Curated-guide RAG belongs to `app/guides/`. Private notice-history retrieval stays separate, even if both use one PostgreSQL instance with pgvector.
 - Auth, storage, and reminders are added after the reading flow is evaluated. A route can require auth through a package dependency without moving its business logic into auth.

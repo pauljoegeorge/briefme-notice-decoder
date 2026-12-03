@@ -22,10 +22,11 @@ KIND_PATTERNS = [
 FIELD_PATTERNS: dict[FieldLabel, re.Pattern[str]] = {
     "Date": re.compile(
         r"令和\s*\d{1,2}年\s*\d{1,2}月\s*\d{1,2}日|"
-        r"\d{4}[/-]\d{1,2}[/-]\d{1,2}|\d{1,2}月\s*\d{1,2}日"
+        r"(?<!\d)\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日|"
+        r"(?<!\d)\d{4}[/-]\d{1,2}[/-]\d{1,2}(?!\d)|\d{1,2}月\s*\d{1,2}日"
     ),
     "Amount": re.compile(r"[¥￥]\s?[\d,]+|[\d,]+\s?円"),
-    "Phone": re.compile(r"0\d{1,4}[-‐–]?\d{1,4}[-‐–]?\d{3,4}"),
+    "Phone": re.compile(r"(?<!\d)0\d{1,4}[-‐–]?\d{1,4}[-‐–]?\d{3,4}(?!\d)"),
 }
 
 HIGH_RISK: frozenset[Risk] = frozenset({"legal", "immigration", "medical", "threatening"})

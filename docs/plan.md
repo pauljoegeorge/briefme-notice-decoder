@@ -7,7 +7,7 @@ Help a Japanese or English reader understand routine notices in plain English wh
 ## Architecture decisions
 
 - **Frontend:** React + Vite.
-- **Backend:** FastAPI and Python. LangGraph will orchestrate the analysis pipeline.
+- **Backend:** FastAPI and Python. LangGraph orchestrates the analysis pipeline.
 - **OCR:** local RapidOCR with Japanese recognition for the prototype; keep an OCR interface so quality can be compared with other providers.
 - **Decisions:** Jev behind a `DecisionEngine` interface. Run it in shadow mode against labeled notices before it controls routing.
 - **Explanation and extraction:** Claude, with exact source quotes for fields. The OCR engine supplies image coordinates for highlights.
@@ -29,7 +29,7 @@ Help a Japanese or English reader understand routine notices in plain English wh
 | 9 | Accuracy evaluation | A consented set of 50–100 notices covers vertical text, handwriting, blur, stamps, money, and high-risk cases; measure field accuracy and missed redirects. |
 | 10 | Accounts, calendar, reminders, deployment | Add these after the core reading flow meets evaluation targets. |
 
-Milestones 1–3 are implemented as a prototype. The result is currently rule-based, and nothing is persisted. The next work is milestone 4.
+Milestones 1–4 are implemented as a prototype. The result is currently rule-based, and nothing is persisted. The next work is milestone 5: field validation and Japanese era date parsing beyond the current OCR quote checks.
 
 ## Definition of a reliable result
 

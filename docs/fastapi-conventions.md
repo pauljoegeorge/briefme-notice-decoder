@@ -8,7 +8,7 @@ Source: the community-maintained [FastAPI Best Practices](https://github.com/zha
 
 Within a package, use `router.py` for endpoints, `schemas.py` for Pydantic contracts, `models.py` for database models, `dependencies.py` for FastAPI dependencies, `constants.py` for patterns/error codes, `config.py` for package settings, `exceptions.py` for typed failures, and `utils.py` only for non-business helpers. Provider packages use `client.py`. Keep cross-package imports explicit; never use wildcard imports.
 
-Product features use a `service/` package for business logic, with a small `__init__.py` exposing the feature's public service. This is our project-specific extension of the guide's `service.py` example, chosen so the feature root stays predictable while workflows grow. Never have a peer `service.py`. In this project, `notices/service/analysis.py` coordinates OCR and the other service modules; `triage.py`, `extract.py`, and `compose.py` own separate steps inside that package. Their regex tables live in `notices/constants.py`. Do not create empty placeholders.
+Product features use a `service/` package for business logic, with a small `__init__.py` exposing the feature's public service. This is our project-specific extension of the guide's `service.py` example, chosen so the feature root stays predictable while workflows grow. Never have a peer `service.py`. In this project, `notices/service/analysis.py` invokes the LangGraph workflow in `graph.py`; `triage.py`, `extract.py`, `validate.py`, and `compose.py` own separate decisions inside that package. Their regex tables live in `notices/constants.py`. Do not create empty placeholders.
 
 ## Request and provider rules
 

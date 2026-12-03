@@ -53,6 +53,28 @@ async def test_extracted_fields_link_to_ocr_evidence() -> None:
 
 
 @pytest.mark.asyncio
+async def test_phone_extraction_does_not_start_inside_tracking_number() -> None:
+    response = await analyze_with("お届け 伝票番号 4082-7149-9742 TEL. 0120-123-456/03-1234-5678")
+    assert response.status_code == 200
+    body = response.json()
+    assert [field["value"] for field in body["fields"] if field["label"] == "Phone"] == [
+        "0120-123-456",
+        "03-1234-5678",
+    ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("date_text", ["2026/11/23", "2026年11月23日", "11月23日"])
+async def test_extracts_full_date_alongside_phone_number(date_text: str) -> None:
+    response = await analyze_with(f"お問合せ先0120-01-9625 受付日 {date_text}")
+    assert response.status_code == 200
+    assert [(field["label"], field["value"]) for field in response.json()["fields"]] == [
+        ("Date", date_text),
+        ("Phone", "0120-01-9625"),
+    ]
+
+
+@pytest.mark.asyncio
 async def test_high_risk_notice_uses_referral(monkeypatch: pytest.MonkeyPatch) -> None:
     def unexpected_extract(_lines: list[OcrLine]) -> list[ExtractedField]:
         pytest.fail("High-risk notices must skip extraction")

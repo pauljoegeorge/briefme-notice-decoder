@@ -6,6 +6,7 @@ A local web app for getting a preliminary English reading of a Japanese notice w
 
 - Upload or take a JPEG, PNG, or WebP photo up to 15 MB.
 - Read Japanese text locally with RapidOCR. The OCR pipeline applies camera orientation, attempts perspective correction or text-angle deskew, and keeps the original reading when correction does not improve its score.
+- Run the reading flow through LangGraph: image check, OCR, risk routing, extraction, evidence validation, and response. Unreadable and high-risk notices take separate paths.
 - Show a preliminary English explanation of what the notice appears to be, whether action may be needed, and its key details.
 - Extract dates, amounts, and phone numbers with OCR confidence and a link to the source line highlighted on the original photo.
 - Flag notices that match money, legal, immigration, medical, or threatening patterns. High-risk matches receive a referral instead of an interpretation.
@@ -49,4 +50,4 @@ The planned application database is PostgreSQL with pgvector. It is not required
 - OCR quality depends on image quality. Vertical text and handwriting need dedicated evaluation.
 - The summary and risk route are simple rules, not model judgments. They should not be treated as authoritative.
 - Only JPEG, PNG, and WebP images up to 15 MB are accepted.
-- RAG, Jev, Claude, and LangGraph are not implemented yet.
+- RAG, Jev, and Claude are not implemented yet; the LangGraph flow still uses local rules.
