@@ -19,6 +19,13 @@ KIND_PATTERNS = [
     (re.compile(r"区役所|市役所|役場|ward office|city office", re.I), "local government notice"),
 ]
 
+MIN_PHONE_DIGITS = 10
+PHONE_LABEL = re.compile(
+    r"(?:電話番号|電話|お?[問間]い?合わ?せ先|連絡先|(?<![a-z0-9])TEL\.?)\s*[:：]?\s*\Z",
+    re.I,
+)
+PHONE_LIST_SEPARATOR = re.compile(r"\s*[/／、,，]\s*")
+
 FIELD_PATTERNS: dict[FieldLabel, re.Pattern[str]] = {
     "Date": re.compile(
         r"令和\s*\d{1,2}年\s*\d{1,2}月\s*\d{1,2}日|"
@@ -26,7 +33,7 @@ FIELD_PATTERNS: dict[FieldLabel, re.Pattern[str]] = {
         r"(?<!\d)\d{4}[/-]\d{1,2}[/-]\d{1,2}(?!\d)|\d{1,2}月\s*\d{1,2}日"
     ),
     "Amount": re.compile(r"[¥￥]\s?[\d,]+|[\d,]+\s?円"),
-    "Phone": re.compile(r"(?<!\d)0\d{1,4}[-‐–]?\d{1,4}[-‐–]?\d{3,4}(?!\d)"),
+    "Phone": re.compile(r"(?<!\d)0\d{1,4}[-‐–]?\d{1,4}[-‐–]?\d{3,4}(?![\da-zA-Z_]|[-‐–－−]\w)"),
 }
 
 HIGH_RISK: frozenset[Risk] = frozenset({"legal", "immigration", "medical", "threatening"})

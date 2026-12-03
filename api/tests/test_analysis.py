@@ -64,6 +64,25 @@ async def test_phone_extraction_does_not_start_inside_tracking_number() -> None:
 
 
 @pytest.mark.asyncio
+async def test_branch_code_is_not_extracted_as_phone_number() -> None:
+    response = await analyze_with("発店コ一ド 035-600 お問合せ先 0120-01-9625")
+    assert response.status_code == 200
+    assert [(field["label"], field["value"]) for field in response.json()["fields"]] == [
+        ("Phone", "0120-01-9625"),
+    ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "text", ["0120-01-9625", "発店コード 0120-01-9625", "TEL: 0120-01-9625-xxx"]
+)
+async def test_phone_requires_a_contact_label_and_a_complete_match(text: str) -> None:
+    response = await analyze_with(text)
+    assert response.status_code == 200
+    assert response.json()["fields"] == []
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("date_text", ["2026/11/23", "2026年11月23日", "11月23日"])
 async def test_extracts_full_date_alongside_phone_number(date_text: str) -> None:
     response = await analyze_with(f"お問合せ先0120-01-9625 受付日 {date_text}")
