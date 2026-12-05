@@ -42,6 +42,9 @@ export function NoticeImage({
 				<div className="source">
 					<span>Selected text</span>
 					<strong>{selected.text}</strong>
+					{selected.alternatives?.map((reading) => (
+						<small key={reading}>Other OCR reading · {reading}</small>
+					))}
 					<small>OCR confidence {Math.round(selected.confidence * 100)}%</small>
 				</div>
 			)}

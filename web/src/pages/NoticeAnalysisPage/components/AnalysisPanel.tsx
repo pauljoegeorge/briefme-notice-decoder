@@ -31,20 +31,39 @@ export function AnalysisPanel({ analysis, activeLine, onSelectLine }: Props) {
 			))}
 			<div className="fields">
 				<h3>Details linked to the photo</h3>
-				{analysis.fields.length === 0 && (
-					<p>No dates, amounts, or phone numbers found.</p>
-				)}
+				{analysis.fields.length === 0 && <p>No details extracted.</p>}
 				{analysis.fields.map((field) => (
-					<button
+					<div
+						className={`field ${activeLine !== null && (activeLine === field.source_line || activeLine === field.label_line) ? "active" : ""}`}
 						key={`${field.label}-${field.value}-${field.source_line}-${field.source_quote}`}
-						type="button"
-						className={`field ${activeLine === field.source_line ? "active" : ""}`}
-						onClick={() => onSelectLine(field.source_line)}
 					>
-						<span>{field.label}</span>
-						<strong>{field.value}</strong>
-						<small>Show source ↗</small>
-					</button>
+						{field.label_line != null ? (
+							<button
+								type="button"
+								className="field-label"
+								aria-label={`Show source label for ${field.value}`}
+								title="Show label on photo"
+								onClick={() =>
+									onSelectLine(field.label_line ?? field.source_line)
+								}
+							>
+								{field.label}
+							</button>
+						) : (
+							<span className="field-label">{field.label}</span>
+						)}
+						<button
+							type="button"
+							className="field-value"
+							aria-label={`${field.needs_verification ? "Verify" : "Show source for"} ${field.label} ${field.value}`}
+							onClick={() => onSelectLine(field.source_line)}
+						>
+							<strong>{field.value}</strong>
+							<small>
+								{field.needs_verification ? "Verify on photo" : "Show source ↗"}
+							</small>
+						</button>
+					</div>
 				))}
 			</div>
 		</section>

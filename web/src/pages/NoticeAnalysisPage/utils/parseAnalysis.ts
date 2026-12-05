@@ -22,6 +22,11 @@ function isLine(value: unknown): value is OcrLine {
 	return (
 		isRecord(value) &&
 		typeof value.text === "string" &&
+		(value.alternatives === undefined ||
+			(Array.isArray(value.alternatives) &&
+				value.alternatives.every(
+					(item: unknown) => typeof item === "string",
+				))) &&
 		isUnit(value.confidence) &&
 		isUnit(value.x) &&
 		isUnit(value.y) &&
@@ -36,10 +41,19 @@ function isField(value: unknown, lines: OcrLine[]): value is ExtractedField {
 	return (
 		(value.label === "Date" ||
 			value.label === "Amount" ||
-			value.label === "Phone") &&
+			value.label === "Phone" ||
+			value.label === "Tracking number") &&
 		typeof value.value === "string" &&
 		typeof value.source_quote === "string" &&
 		value.source_quote.length > 0 &&
+		value.source_quote.includes(value.value) &&
+		(value.needs_verification === undefined ||
+			typeof value.needs_verification === "boolean") &&
+		(value.label_line == null ||
+			(typeof value.label_line === "number" &&
+				Number.isInteger(value.label_line) &&
+				value.label_line >= 0 &&
+				value.label_line < lines.length)) &&
 		isUnit(value.confidence) &&
 		typeof source === "number" &&
 		Number.isInteger(source) &&

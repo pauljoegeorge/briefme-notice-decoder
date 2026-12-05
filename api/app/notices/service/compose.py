@@ -27,6 +27,10 @@ def compose_result(
         what = f"This appears to be a {risk} document."
         action = "Check the original and contact the issuing office or an appropriate professional."
         warning = "This prototype cannot interpret or advise on this kind of document."
+    elif risk == "unsure":
+        what = "The notice type could not be confirmed."
+        action = "Check the original notice or ask the issuing office to confirm its purpose."
+        warning = "There is too little reliable text to determine what this notice requires."
     else:
         what = f"This appears to be a {kind}."
         action = "An action may be needed. Check the original notice and its contact details."
@@ -40,7 +44,13 @@ def compose_result(
         warning += " OCR confidence is low. Verify each detail on the original or retake the photo."
     if evidence_rejected:
         warning += " Some details lacked matching OCR evidence and were omitted."
-    details = ", ".join(f"{field.label.lower()}: {field.value}" for field in fields[:5])
+    if any(field.needs_verification for field in fields):
+        warning += " Check the marked values against the photo before using them."
+    details = ", ".join(
+        f"{field.label.lower()}: {field.value}"
+        for field in fields[:5]
+        if not field.needs_verification
+    )
     return AnalysisResult(
         risk=risk,
         kind=kind,
@@ -48,6 +58,7 @@ def compose_result(
         fields=fields,
         what_happened=what,
         action_needed=action,
-        key_details=details or "No date, amount, or phone number found.",
+        key_details=details
+        or ("See marked details below." if fields else "No verified details extracted."),
         warning=warning,
     )

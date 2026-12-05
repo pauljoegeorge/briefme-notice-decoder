@@ -60,7 +60,7 @@ def test_mapped_ocr_box_uses_original_coordinates() -> None:
     assert (line.x, line.y, line.width, line.height) == pytest.approx((0.2, 0.3, 0.1, 0.05))
 
 
-def test_reader_prefers_better_corrected_result(monkeypatch, tmp_path: Path) -> None:
+def test_reader_keeps_unique_mapped_lines(monkeypatch, tmp_path: Path) -> None:
     image_path = tmp_path / "notice.png"
     Image.new("RGB", (100, 100), "white").save(image_path)
     reader = RapidOcrReader()
@@ -75,9 +75,8 @@ def test_reader_prefers_better_corrected_result(monkeypatch, tmp_path: Path) -> 
 
     lines = reader.read(image_path)
 
-    assert len(lines) == 1
-    assert lines[0].text == "longer notice text"
-    assert (lines[0].x, lines[0].y) == pytest.approx((0.2, 0.3))
+    assert [line.text for line in lines] == ["abc", "longer notice text"]
+    assert (lines[1].x, lines[1].y) == pytest.approx((0.2, 0.3))
 
 
 def test_reader_keeps_original_when_correction_is_worse(monkeypatch, tmp_path: Path) -> None:
@@ -114,3 +113,22 @@ def test_reader_applies_exif_orientation(monkeypatch, tmp_path: Path) -> None:
 
     assert reader.read(image_path) == []
     assert sizes == [(20, 40)]
+
+
+def test_retry_recovers_line_and_discards_clipped_crop_edge(monkeypatch, tmp_path: Path) -> None:
+    path = tmp_path / "sample.png"
+    Image.new("RGB", (1200, 800), "white").save(path)
+    crop_result = RapidOCROutput(
+        boxes=np.float32(
+            [[[20, 30], [120, 30], [120, 50], [20, 50]], [[0, 80], [40, 80], [40, 90], [0, 90]]]
+        ),
+        txts=("再配達", "partial"),
+        scores=(0.95, 0.99),
+    )
+    reader = RapidOcrReader()
+    outputs = iter([RapidOCROutput(), crop_result])
+    reader.__dict__["engine"] = lambda _image: next(outputs)
+    monkeypatch.setattr("app.ocr.client.retry_regions", lambda *_: [(300, 200, 1000, 500)])
+    (recovered,) = reader.read(path)
+    assert recovered.text == "再配達"
+    assert (recovered.x, recovered.y) == pytest.approx((320 / 1200, 230 / 800))

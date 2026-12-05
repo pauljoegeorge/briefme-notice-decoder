@@ -53,6 +53,27 @@ async def test_extracted_fields_link_to_ocr_evidence() -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("text", "risk", "kind"),
+    [
+        ("運転免許証更新のお知らせ", "routine", "driver’s license renewal notice"),
+        ("運転免許証\n更新通知書 お届け", "routine", "driver’s license renewal notice"),
+        ("Driver's licence renewal notification", "routine", "driver’s license renewal notice"),
+        ("運転免許証更新のお知らせ 手数料 3000円", "money", "driver’s license renewal notice"),
+        ("裁判所 運転免許証更新のお知らせ", "legal", "driver’s license renewal notice"),
+        ("運転免許証をお持ちください", "unsure", "notice or document"),
+    ],
+)
+async def test_driver_license_renewal_notice_classification(
+    text: str, risk: str, kind: str
+) -> None:
+    response = await analyze_with(text)
+    assert response.status_code == 200
+    assert response.json()["kind"] == kind
+    assert response.json()["risk"] == risk
+
+
+@pytest.mark.asyncio
 async def test_phone_extraction_does_not_start_inside_tracking_number() -> None:
     response = await analyze_with("お届け 伝票番号 4082-7149-9742 TEL. 0120-123-456/03-1234-5678")
     assert response.status_code == 200

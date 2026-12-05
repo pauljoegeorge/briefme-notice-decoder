@@ -54,6 +54,12 @@ def rectify_document(image: Image.Image) -> ImageVariant | None:
         out_width, out_height = int(max(top, bottom)), int(max(left, right))
         if min(out_width, out_height) < 100 or out_width * out_height > width * height * 2:
             continue
+        # A straight, frame-filling page gains little from a second full OCR pass.
+        edge = corners[1] - corners[0]
+        tilt = abs(float(np.degrees(np.arctan2(edge[1], edge[0]))))
+        skew = max(abs(top - bottom) / out_width, abs(left - right) / out_height)
+        if fraction > 0.55 and tilt < 3 and skew < 0.08:
+            return None
         target = np.float32(
             [[0, 0], [out_width - 1, 0], [out_width - 1, out_height - 1], [0, out_height - 1]]
         )

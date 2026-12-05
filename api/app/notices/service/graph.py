@@ -51,8 +51,20 @@ def _route_after_ocr(state: AnalysisState) -> Literal["triage", "respond"]:
 
 
 def _triage(state: AnalysisState) -> dict[str, Risk | str]:
-    text = "\n".join(line.text for line in state["lines"])
-    return {"risk": classify_risk(text), "kind": classify_kind(text)}
+    lines = state["lines"]
+    text = "\n".join(line.text for line in lines)
+    all_readings = "\n".join(
+        reading for line in lines for reading in (line.text, *line.alternatives)
+    )
+    risk = classify_risk(all_readings)
+    kind = classify_kind(text)
+    if risk == "routine":
+        reliable = "\n".join(
+            line.text for line in lines if line.confidence >= 0.65 and not line.alternatives
+        )
+        if kind == "notice or document" or classify_kind(reliable) != kind:
+            risk = "unsure"
+    return {"risk": risk, "kind": kind}
 
 
 def _route_after_triage(state: AnalysisState) -> Literal["extract", "respond"]:

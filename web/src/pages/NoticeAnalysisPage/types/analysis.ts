@@ -1,5 +1,6 @@
 export type OcrLine = {
 	text: string;
+	alternatives?: string[];
 	confidence: number;
 	x: number;
 	y: number;
@@ -7,7 +8,9 @@ export type OcrLine = {
 	height: number;
 };
 export type ExtractedField = {
-	label: "Date" | "Amount" | "Phone";
+	label: "Date" | "Amount" | "Phone" | "Tracking number";
+	label_line?: number | null;
+	needs_verification?: boolean;
 	value: string;
 	source_line: number;
 	source_quote: string;
@@ -21,6 +24,7 @@ export const RISK_VALUES = [
 	"medical",
 	"threatening",
 	"unreadable",
+	"unsure",
 ] as const;
 export type Risk = (typeof RISK_VALUES)[number];
 

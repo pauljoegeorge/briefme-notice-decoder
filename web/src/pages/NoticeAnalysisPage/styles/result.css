@@ -83,6 +83,7 @@
 	text-transform: capitalize;
 	font-weight: 700;
 }
+.risk.unsure,
 .risk.money,
 .risk.legal,
 .risk.immigration,
@@ -125,20 +126,38 @@
 	gap: 10px;
 	text-align: left;
 	width: 100%;
-	padding: 11px 13px;
+	padding: 0 13px;
 	border: 1px solid var(--border);
 	background: var(--card);
 	color: var(--text);
 	border-radius: var(--radius-sm);
 	margin: 6px 0;
-	cursor: pointer;
 }
 .field:hover,
 .field.active {
 	border-color: var(--field-active-border);
 	background: var(--brand-soft);
 }
-.field span {
+.field button {
+	background: transparent;
+	border: 0;
+	padding: 11px 0;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.field-value {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 1;
+	min-width: 0;
+}
+button.field-label {
+	text-decoration: underline dotted;
+	text-underline-offset: 3px;
+}
+.field-label {
 	font-size: 12px;
 	color: var(--subtle);
 	min-width: 55px;
